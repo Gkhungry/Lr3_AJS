@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSONPlaceholder API Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .section-header {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .section-header h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .section-header p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .buttons {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-callback {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        }
+
+        .btn-promise {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+        }
+
+        .btn-async {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .result pre {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border-left: 4px solid #e53e3e;
+        }
+
+        .success {
+            background: #c6f6d5;
+            color: #2f855a;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border-left: 4px solid #38a169;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="content">
+            
+            <div class="section">
+                <div class="section-header">
+                    <h2>🔄 Коллбэки (Callbacks)</h2>
+                </div>
+                <div class="buttons">
+                    <button class="btn btn-callback" onclick="getPostsWithCallback()">
+                        Получить Posts (сортировка по title)
+                    </button>
+                    <button class="btn btn-callback" onclick="getCommentsWithCallback()">
+                        Получить Comments (сортировка по автору)
+                    </button>
+                </div>
+                <div id="callback-result" class="result" style="display: none;">
+                    <h3>Результат:</h3>
+                    <pre id="callback-data"></pre>
+                </div>
+            </div>
+
+            
+            <div class="section">
+                <div class="section-header">
+                    <h2>⚡ Промисы (Promises)</h2>
+                </div>
+                <div class="buttons">
+                    <button class="btn btn-promise" onclick="getUsersWithPromise()">
+                        Получить Users (фильтрация полей)
+                    </button>
+                    <button class="btn btn-promise" onclick="getTodosWithPromise()">
+                        Получить Todos (фильтрация по completed)
+                    </button>
+                </div>
+                <div id="promise-result" class="result" style="display: none;">
+                    <h3>Результат:</h3>
+                    <pre id="promise-data"></pre>
+                </div>
+            </div>
+
+            
+            <div class="section">
+                <div class="section-header">
+                    <h2>🚀 Async/Await</h2>
+                </div>
+                <div class="buttons">
+                    <button class="btn btn-async" onclick="getPostsWithAsync()">
+                        Posts (Async/Await)
+                    </button>
+                    <button class="btn btn-async" onclick="getCommentsWithAsync()">
+                        Comments (Async/Await)
+                    </button>
+                    <button class="btn btn-async" onclick="getUsersWithAsync()">
+                        Users (Async/Await)
+                    </button>
+                    <button class="btn btn-async" onclick="getTodosWithAsync()">
+                        Todos (Async/Await)
+                    </button>
+                </div>
+                <div id="async-result" class="result" style="display: none;">
+                    <h3>Результат:</h3>
+                    <pre id="async-data"></pre>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Загрузка данных...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
